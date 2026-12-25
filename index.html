@@ -84,6 +84,12 @@
       border-radius: 12px;
       padding: 10px;
       text-align: center;
+      cursor: zoom-in;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .shot:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
     }
     .shot img {
       width: 100%;
@@ -96,6 +102,51 @@
       font-size: 0.82rem;
       color: var(--muted);
     }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 24px;
+      z-index: 999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(92vw, 460px);
+      max-height: 78vh;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+    .lightbox-caption {
+      margin-top: 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      text-align: center;
+      max-width: 600px;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .lightbox-close:hover { border-color: var(--accent); }
+
     footer {
       border-top: 1px solid var(--border);
       padding-top: 20px;
@@ -147,25 +198,25 @@
     <section class="gallery-section">
       <h2>Einblicke in die App</h2>
       <div class="gallery">
-        <figure class="shot">
-          <img src="Gemini_Generated_Image.jpeg" alt="simpliFIT App-Ansicht 1" loading="lazy" />
-          <figcaption>1. App-Ansicht</figcaption>
+        <figure class="shot" data-caption="1. Sync-Radar – Plan vs. Trend & Kalibrierung">
+          <img src="Gemini_Generated_Image.jpeg" alt="simpliFIT Sync-Radar" loading="lazy" />
+          <figcaption>Sync-Radar</figcaption>
         </figure>
-        <figure class="shot">
-          <img src="Gemini_Generated_Image%20(1).jpeg" alt="simpliFIT App-Ansicht 2" loading="lazy" />
-          <figcaption>2. App-Ansicht</figcaption>
+        <figure class="shot" data-caption="2. Kraft vs. Cardio – Wochenverteilung & Balance">
+          <img src="Gemini_Generated_Image%20(1).jpeg" alt="simpliFIT Kraft vs. Cardio" loading="lazy" />
+          <figcaption>Kraft vs. Cardio</figcaption>
         </figure>
-        <figure class="shot">
-          <img src="Gemini_Generated_Image%20(2).jpeg" alt="simpliFIT App-Ansicht 3" loading="lazy" />
-          <figcaption>3. App-Ansicht</figcaption>
+        <figure class="shot" data-caption="3. Aktuelle Woche – Tagesplan im Überblick">
+          <img src="Gemini_Generated_Image%20(2).jpeg" alt="simpliFIT Aktuelle Woche" loading="lazy" />
+          <figcaption>Aktuelle Woche</figcaption>
         </figure>
-        <figure class="shot">
-          <img src="Gemini_Generated_Image%20(3).jpeg" alt="simpliFIT App-Ansicht 4" loading="lazy" />
-          <figcaption>4. App-Ansicht</figcaption>
+        <figure class="shot" data-caption="4. Ganzer Zyklus – Mesocycles, Deloads & Gates">
+          <img src="Gemini_Generated_Image%20(3).jpeg" alt="simpliFIT Ganzer Zyklus" loading="lazy" />
+          <figcaption>Ganzer Zyklus</figcaption>
         </figure>
-        <figure class="shot">
-          <img src="Gemini_Generated_Image%20(4).jpeg" alt="simpliFIT App-Ansicht 5" loading="lazy" />
-          <figcaption>5. App-Ansicht</figcaption>
+        <figure class="shot" data-caption="5. Ziele – Wettkampf-Anker & Zielwerte">
+          <img src="Gemini_Generated_Image%20(4).jpeg" alt="simpliFIT Ziele" loading="lazy" />
+          <figcaption>Ziele</figcaption>
         </figure>
       </div>
     </section>
@@ -178,5 +229,46 @@
       </div>
     </footer>
   </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Schließen">&times;</button>
+    <img id="lightboxImg" src="" alt="" />
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <script>
+    (function () {
+      const lightbox = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lightboxImg");
+      const lbCaption = document.getElementById("lightboxCaption");
+      const closeBtn = document.getElementById("lightboxClose");
+
+      document.querySelectorAll(".shot").forEach((figure) => {
+        figure.addEventListener("click", () => {
+          const img = figure.querySelector("img");
+          const caption = figure.dataset.caption || figure.querySelector("figcaption")?.textContent || "";
+          lbImg.src = img.currentSrc || img.src;
+          lbImg.alt = img.alt;
+          lbCaption.textContent = caption;
+          lightbox.classList.add("open");
+          lightbox.setAttribute("aria-hidden", "false");
+        });
+      });
+
+      function closeLightbox() {
+        lightbox.classList.remove("open");
+        lightbox.setAttribute("aria-hidden", "true");
+        lbImg.src = "";
+      }
+
+      closeBtn.addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+      });
+    })();
+  </script>
 </body>
 </html>
